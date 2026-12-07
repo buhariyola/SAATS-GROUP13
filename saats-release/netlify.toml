@@ -1,0 +1,30 @@
+# Netlify builds the React frontend from the repository root.
+[build]
+  command = "npm --prefix frontend install && npm --prefix frontend run build"
+  publish = "frontend/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Forward API calls to the Render backend so the browser only ever talks to one origin.
+# Replace the host below with your Render service URL before deploying.
+[[redirects]]
+  from = "/api/*"
+  to = "https://saats-api.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# Single-page app fallback so client routes such as /records or /about load directly.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(self), geolocation=(), microphone=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"

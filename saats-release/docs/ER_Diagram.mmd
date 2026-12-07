@@ -1,0 +1,172 @@
+erDiagram
+    departments ||--o{ users : "belongs to"
+    roles ||--o{ users : "assigned via role CHECK"
+    users ||--o| students : "is a"
+    users ||--o| lecturers : "is a"
+    users ||--o{ password_resets : "requests"
+    users ||--o{ courses : "teaches"
+    departments ||--o{ courses : "offers"
+    students ||--o{ course_enrollments : "enrolled in"
+    courses ||--o{ course_enrollments : "has"
+    courses ||--o{ assignments : "sets"
+    assignments ||--o{ submissions : "receives"
+    students ||--o{ submissions : "makes"
+    courses ||--o{ attendance_sessions : "opens"
+    attendance_sessions |o--o{ attendance : "check-ins"
+    courses ||--o{ attendance : "records"
+    students ||--o{ attendance : "has"
+    courses ||--o{ exam_attendance : "examines"
+    students ||--o{ exam_attendance : "verified for"
+    courses ||--o{ grades : "assesses"
+    students ||--o{ grades : "receives"
+    grades ||--o{ appeals : "challenged by"
+    students ||--o{ appeals : "files"
+    students ||--o{ complaints : "raises"
+    complaints ||--o{ complaint_updates : "has"
+    users ||--o{ notifications : "receives"
+    users ||--o{ audit_logs : "performs"
+
+    roles {
+        text name PK "student, lecturer, invigilator, admin (logical)"
+    }
+    departments {
+        int id PK
+        text name UK
+    }
+    users {
+        int id PK
+        text full_name
+        text email UK
+        text password_hash
+        text role "CHECK in four values"
+        int department_id FK
+        bool is_active
+        int token_version
+        timestamptz created_at
+    }
+    password_resets {
+        int id PK
+        int user_id FK
+        text token_hash
+        timestamptz expires_at
+        bool used
+    }
+    students {
+        int user_id PK, FK
+        text matric_no UK
+        int level
+    }
+    lecturers {
+        int user_id PK, FK
+        text staff_no UK
+    }
+    courses {
+        int id PK
+        text code UK
+        text title
+        int credit_units
+        int department_id FK
+        int lecturer_id FK
+        text semester
+    }
+    course_enrollments {
+        int student_id PK, FK
+        int course_id PK, FK
+    }
+    assignments {
+        int id PK
+        int course_id FK
+        text title
+        timestamptz due_at
+        numeric max_score
+    }
+    submissions {
+        int id PK
+        int assignment_id FK
+        int student_id FK
+        text file_path
+        text original_name
+        text receipt_code UK
+        timestamptz submitted_at
+    }
+    attendance_sessions {
+        int id PK
+        int course_id FK
+        int created_by FK
+        text token UK
+        timestamptz expires_at
+        timestamptz created_at
+    }
+    attendance {
+        int id PK
+        int course_id FK
+        int student_id FK
+        date session_date
+        int session_id FK
+        text status "present, absent, late"
+        text method "manual, qr"
+        int recorded_by FK
+    }
+    exam_attendance {
+        int id PK
+        int course_id FK
+        int student_id FK
+        timestamptz checked_in_at
+        int verified_by FK
+    }
+    grades {
+        int id PK
+        int course_id FK
+        int student_id FK
+        text component "quiz, assignment, test, exam"
+        numeric score
+        numeric max_score
+        int updated_by FK
+        timestamptz updated_at
+    }
+    appeals {
+        int id PK
+        int grade_id FK
+        int student_id FK
+        text reason
+        text evidence_path
+        text evidence_name
+        text status
+        text lecturer_response
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    complaints {
+        int id PK
+        int student_id FK
+        text category
+        text subject
+        text description
+        text status
+        timestamptz created_at
+    }
+    complaint_updates {
+        int id PK
+        int complaint_id FK
+        int author_id FK
+        text message
+        text status
+        timestamptz created_at
+    }
+    notifications {
+        int id PK
+        int user_id FK
+        text message
+        bool read
+        timestamptz created_at
+    }
+    audit_logs {
+        bigint id PK
+        int actor_id FK
+        text action
+        text entity
+        text entity_id
+        jsonb detail
+        text ip
+        timestamptz created_at
+    }
