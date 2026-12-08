@@ -117,11 +117,20 @@ export function Register() {
             </Select>
           </Field>
           <Field label="Department">
-            <Select required value={form.departmentId} onChange={set('departmentId')} className={onDark}>
-              <option value="" className="text-slate-900">Select…</option>
-              {(depts.data ?? []).map((d: any) => <option key={d.id} value={d.id} className="text-slate-900">{d.name}</option>)}
-            </Select>
-          </Field>
+  <Select
+    required
+    value={form.departmentId}
+    onChange={set('departmentId')}
+    className="bg-white text-black"
+  >
+    <option value="">Select...</option>
+    {(depts.data ?? []).map((d: any) => (
+      <option key={d.id} value={d.id}>
+        {d.name}
+      </option>
+    ))}
+  </Select>
+</Field>
         </div>
         <Field label="Password (min 8 characters)"><Input required type="password" minLength={8} value={form.password} onChange={set('password')} className={onDark} /></Field>
         <Button type="submit" disabled={reg.isPending} className={submitDark}>{reg.isPending ? 'Creating…' : 'Create account'}</Button>
